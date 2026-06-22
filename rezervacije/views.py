@@ -6,6 +6,7 @@ from django.contrib.auth.decorators import login_required
 from django.utils import timezone
 from .models import Reservation, ReservationStatus, RestaurantSection, RestaurantTable, ReservationTable, HomePageContent
 from django.core.exceptions import PermissionDenied
+from datetime import date as today_date
 
 def home(request):
     homepage = HomePageContent.objects.first()
@@ -86,6 +87,10 @@ def create_reservation(request):
 
     if request.method == "POST":
         date = request.POST.get("date")
+
+        if date < str(today_date.today()):
+            messages.error(request, "Nije moguće napraviti rezervaciju za prošli datum.")
+            return redirect("create_reservation")
         time = request.POST.get("time")
         number_of_people = request.POST.get("number_of_people")
         section_id = request.POST.get("section")
