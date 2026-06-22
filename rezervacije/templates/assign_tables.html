@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+
+{% block title %}Dodjela stolova | Restoran Blue{% endblock %}
+
+{% block extra_css %}
+<style>
+    .assign-section {
+        padding: 70px 0;
+    }
+
+    .assign-wrapper {
+        max-width: 850px;
+        margin: 0 auto;
+    }
+
+    .assign-card {
+        padding: 38px;
+    }
+
+    .assign-card h1 {
+        font-family: 'Playfair Display', serif;
+        color: #12355b;
+        font-size: 38px;
+        margin-bottom: 12px;
+        text-align: center;
+    }
+
+    .assign-card p {
+        text-align: center;
+        color: #6b7280;
+        margin-bottom: 28px;
+        line-height: 1.6;
+    }
+
+    .reservation-info {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+        margin-bottom: 24px;
+        background: #f7fbff;
+        border-radius: 20px;
+        padding: 22px;
+    }
+
+    .info-item {
+        color: #31475e;
+        font-size: 15px;
+    }
+
+    .info-item strong {
+        color: #12355b;
+    }
+
+    .capacity-summary {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin-bottom: 28px;
+    }
+
+    .capacity-box {
+        background: #ffffff;
+        border: 1px solid rgba(18, 53, 91, 0.12);
+        border-radius: 18px;
+        padding: 18px;
+        text-align: center;
+    }
+
+    .capacity-box span {
+        display: block;
+        color: #6b7280;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+
+    .capacity-box strong {
+        color: #12355b;
+        font-size: 24px;
+    }
+
+    .capacity-note {
+        margin-bottom: 22px;
+        padding: 14px 16px;
+        border-radius: 16px;
+        text-align: center;
+        font-weight: 600;
+        background: #eaf6fb;
+        color: #12355b;
+        border: 1px solid rgba(47, 111, 159, 0.18);
+    }
+
+    .capacity-note.ok {
+        background: #e8f8ef;
+        color: #166534;
+        border-color: #9ee6b8;
+    }
+
+    .capacity-note.warning {
+        background: #fff4e5;
+        color: #92400e;
+        border-color: #f7c873;
+    }
+
+    .tables-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin-bottom: 28px;
+    }
+
+    .table-option {
+        border: 1px solid rgba(18, 53, 91, 0.14);
+        border-radius: 18px;
+        padding: 16px;
+        background: #ffffff;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #12355b;
+        font-weight: 600;
+    }
+
+    .table-option input {
+        width: auto;
+    }
+
+    .table-option span {
+        display: block;
+        color: #6b7280;
+        font-size: 13px;
+        font-weight: 500;
+        margin-top: 4px;
+    }
+
+    .assign-card button {
+        width: 100%;
+        border: none;
+        cursor: pointer;
+        margin-top: 8px;
+    }
+
+    .back-link {
+        display: block;
+        text-align: center;
+        margin-top: 18px;
+        color: #2f6f9f;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    @media (max-width: 800px) {
+        .reservation-info,
+        .tables-grid,
+        .capacity-summary {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="assign-section">
+    <div class="container">
+        <div class="assign-wrapper">
+            <div class="assign-card card">
+
+                <h1>Dodjela stolova</h1>
+                <p>Odaberite jedan ili više stolova za odabranu rezervaciju.</p>
+
+                <div class="reservation-info">
+                    <div class="info-item">
+                        <strong>Korisnik:</strong>
+                        {{ reservation.user.first_name }} {{ reservation.user.last_name }}
+                    </div>
+
+                    <div class="info-item">
+                        <strong>Email:</strong>
+                        {{ reservation.user.email }}
+                    </div>
+
+                    <div class="info-item">
+                        <strong>Datum:</strong>
+                        {{ reservation.date|date:"d.m.Y." }}
+                    </div>
+
+                    <div class="info-item">
+                        <strong>Vrijeme:</strong>
+                        {{ reservation.time|time:"H:i" }}
+                    </div>
+
+                    <div class="info-item">
+                        <strong>Broj osoba:</strong>
+                        {{ reservation.number_of_people }}
+                    </div>
+
+                    <div class="info-item">
+                        <strong>Dio restorana:</strong>
+                        {{ reservation.section.name }}
+                    </div>
+                </div>
+
+                <div class="capacity-summary">
+                    <div class="capacity-box">
+                        <span>Potrebno mjesta</span>
+                        <strong>{{ reservation.number_of_people }}</strong>
+                    </div>
+
+                    <div class="capacity-box">
+                        <span>Odabrano mjesta</span>
+                        <strong id="selected-capacity">0</strong>
+                    </div>
+
+                    <div class="capacity-box">
+                        <span>Preostalo / višak</span>
+                        <strong id="remaining-capacity">{{ reservation.number_of_people }}</strong>
+                    </div>
+                </div>
+
+                <div id="capacity-note" class="capacity-note">
+                    Odaberite stolove za ovu rezervaciju.
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="tables-grid">
+                        {% for table in tables %}
+                            <label class="table-option">
+                                <input
+                                    type="checkbox"
+                                    name="tables"
+                                    value="{{ table.id }}"
+                                    data-capacity="{{ table.capacity }}"
+                                    {% if table.id in selected_table_ids %}checked{% endif %}
+                                >
+
+                                <div>
+                                    Stol {{ table.table_number }}
+                                    <span>Kapacitet: {{ table.capacity }} osoba</span>
+                                </div>
+                            </label>
+                        {% empty %}
+                            <p>Nema aktivnih stolova za odabrani dio restorana.</p>
+                        {% endfor %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Spremi dodjelu stolova</button>
+                </form>
+
+                <a href="{% url 'admin_reservations' %}" class="back-link">
+                    Povratak na sve rezervacije
+                </a>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    const checkboxes = document.querySelectorAll('input[name="tables"]');
+    const selectedCapacity = document.getElementById("selected-capacity");
+    const remainingCapacity = document.getElementById("remaining-capacity");
+    const capacityNote = document.getElementById("capacity-note");
+    const neededCapacity = Number("{{ reservation.number_of_people }}");
+
+    function updateCapacity() {
+        let selected = 0;
+
+        checkboxes.forEach(function(checkbox) {
+            if (checkbox.checked) {
+                selected += Number(checkbox.dataset.capacity);
+            }
+        });
+
+        selectedCapacity.textContent = selected;
+
+        const difference = neededCapacity - selected;
+
+        if (difference > 0) {
+            remainingCapacity.textContent = difference;
+            capacityNote.textContent = "Potrebno je odabrati još " + difference + " mjesta.";
+            capacityNote.className = "capacity-note warning";
+        } else if (difference === 0) {
+            remainingCapacity.textContent = "0";
+            capacityNote.textContent = "Odabrani kapacitet odgovara broju osoba.";
+            capacityNote.className = "capacity-note ok";
+        } else {
+            remainingCapacity.textContent = "+" + Math.abs(difference);
+            capacityNote.textContent = "Odabrano je " + Math.abs(difference) + " mjesta više od potrebnog.";
+            capacityNote.className = "capacity-note warning";
+        }
+    }
+
+    checkboxes.forEach(function(checkbox) {
+        checkbox.addEventListener("change", updateCapacity);
+    });
+
+    updateCapacity();
+</script>
+{% endblock %}

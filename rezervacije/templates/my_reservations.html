@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}Moje rezervacije | Restoran Blue{% endblock %}
+
+{% block extra_css %}
+<style>
+    .reservations-section {
+        padding: 70px 0;
+    }
+
+    .page-title {
+        text-align: center;
+        margin-bottom: 35px;
+    }
+
+    .page-title h1 {
+        font-family: 'Playfair Display', serif;
+        color: #12355b;
+        font-size: 42px;
+        margin-bottom: 10px;
+    }
+
+    .page-title p {
+        color: #6b7280;
+        font-size: 16px;
+    }
+
+    .table-card {
+        padding: 30px;
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th {
+        text-align: left;
+        color: #12355b;
+        font-size: 14px;
+        padding: 14px;
+        border-bottom: 2px solid rgba(18, 53, 91, 0.12);
+    }
+
+    td {
+        padding: 14px;
+        border-bottom: 1px solid rgba(18, 53, 91, 0.08);
+        color: #31475e;
+        font-size: 15px;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        background: #eaf6fb;
+        color: #12355b;
+    }
+
+    .empty-box {
+        text-align: center;
+        padding: 45px;
+    }
+
+    .empty-box h2 {
+        font-family: 'Playfair Display', serif;
+        color: #12355b;
+        margin-bottom: 10px;
+    }
+
+    .empty-box p {
+        color: #6b7280;
+        margin-bottom: 24px;
+    }
+
+    .small-btn {
+        display: inline-block;
+        padding: 8px 12px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .edit-btn {
+        background: #eaf6fb;
+        color: #12355b;
+        border: 1px solid rgba(47, 111, 159, 0.18);
+    }
+
+    .cancel-btn {
+        background: #ffecec;
+        color: #9b1c1c;
+        border: 1px solid #f3b3b3;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="reservations-section">
+    <div class="container">
+
+        <div class="page-title">
+            <h1>Moje rezervacije</h1>
+            <p>Ovdje možete pregledati sve svoje rezervacije i njihov trenutni status.</p>
+        </div>
+
+        {% if reservations %}
+            <div class="table-card card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Datum</th>
+                            <th>Vrijeme</th>
+                            <th>Broj osoba</th>
+                            <th>Dio restorana</th>
+                            <th>Status</th>
+                            <th>Napomena</th>
+                            <th>Promjena</th>
+                            <th>Otkazivanje</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for reservation in reservations %}
+                            <tr>
+                                <td>{{ reservation.date|date:"d.m.Y." }}</td>
+                                <td>{{ reservation.time|time:"H:i" }}</td>
+                                <td>{{ reservation.number_of_people }}</td>
+                                <td>{{ reservation.section.name }}</td>
+                                <td>
+                                    <span class="status">{{ reservation.status.name }}</span>
+                                </td>
+                                <td>
+                                    {% if reservation.note %}
+                                        {{ reservation.note }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if reservation.status.name == "Na čekanju" %}
+                                        <a href="{% url 'edit_reservation' reservation.id %}" class="small-btn edit-btn">
+                                            Promijeni rezervaciju
+                                        </a>
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if reservation.status.name != "Otkazano" %}
+                                        <a href="{% url 'cancel_reservation' reservation.id %}" class="small-btn cancel-btn">
+                                            Otkaži rezervaciju
+                                        </a>
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-box card">
+                <h2>Nemate rezervacija</h2>
+                <p>Trenutno nemate nijednu rezervaciju.</p>
+                <a href="{% url 'create_reservation' %}" class="btn btn-primary">Napravite rezervaciju</a>
+            </div>
+        {% endif %}
+
+    </div>
+</section>
+{% endblock %}

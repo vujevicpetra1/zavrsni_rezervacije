@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Uredi dio restorana | Restoran Blue{% endblock %}
+
+{% block content %}
+<section class="form-section">
+    <div class="container">
+        <div class="form-wrapper">
+            <div class="form-card card">
+
+                <h1>Uredi dio restorana</h1>
+                <p>Promijenite naziv dijela restorana.</p>
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="form-group">
+                        <label>Naziv dijela restorana</label>
+                        <input type="text" name="name" value="{{ section.name }}" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Spremi promjene</button>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Početna | Restoran Blue{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero { padding: 80px 0 60px; }
+
+    .hero-wrapper {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 50px;
+        align-items: center;
+    }
+
+    .hero-text h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: 58px;
+        line-height: 1.1;
+        color: #12355b;
+        margin-bottom: 20px;
+    }
+
+    .hero-text p {
+        font-size: 18px;
+        line-height: 1.8;
+        color: #52616f;
+        margin-bottom: 30px;
+        max-width: 580px;
+    }
+
+    .hero-buttons {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .hero-card { padding: 35px; }
+
+    .reservation-preview {
+        padding: 30px;
+        background: linear-gradient(160deg, #ffffff 0%, #eaf6fb 100%);
+        border-radius: 24px;
+    }
+
+    .reservation-preview h2 {
+        font-family: 'Playfair Display', serif;
+        color: #12355b;
+        margin-bottom: 20px;
+        font-size: 30px;
+    }
+
+    .preview-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 14px 0;
+        border-bottom: 1px solid rgba(18, 53, 91, 0.12);
+        color: #31475e;
+    }
+
+    .preview-row:last-child { border-bottom: none; }
+
+    .features {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 22px;
+        margin-top: 45px;
+    }
+
+    .feature-card { padding: 26px; }
+
+    .feature-card h3 {
+        color: #12355b;
+        margin-bottom: 12px;
+        font-size: 20px;
+    }
+
+    .feature-card p {
+        color: #6b7280;
+        line-height: 1.7;
+        font-size: 15px;
+    }
+
+    @media (max-width: 850px) {
+        .hero-wrapper { grid-template-columns: 1fr; }
+        .hero-text h1 { font-size: 42px; }
+        .features { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container">
+
+        <div class="hero-wrapper">
+
+            <div class="hero-text">
+                <h1>{{ homepage.hero_title }}</h1>
+                <p>{{ homepage.hero_description }}</p>
+
+                <div class="hero-buttons">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'create_reservation' %}" class="btn btn-primary">Rezerviraj stol</a>
+                        <a href="{% url 'my_reservations' %}" class="btn btn-outline">Moje rezervacije</a>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-primary">Prijava</a>
+                        <a href="{% url 'register' %}" class="btn btn-outline">Registracija</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="hero-card card">
+                <div class="reservation-preview">
+                    <h2>{{ homepage.preview_title }}</h2>
+
+                    <div class="preview-row">
+                        <span>Broj osoba</span>
+                        <strong>{{ homepage.preview_people_text }}</strong>
+                    </div>
+
+                    <div class="preview-row">
+                        <span>Datum i vrijeme</span>
+                        <strong>{{ homepage.preview_datetime_text }}</strong>
+                    </div>
+
+                    <div class="preview-row">
+                        <span>Dio restorana</span>
+                        <strong>{{ homepage.preview_section_text }}</strong>
+                    </div>
+
+                    <div class="preview-row">
+                        <span>Rezervacija</span>
+                        <strong>{{ homepage.preview_reservation_text }}</strong>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="features">
+            <div class="feature-card card">
+                <h3>{{ homepage.card1_title }}</h3>
+                <p>{{ homepage.card1_description }}</p>
+            </div>
+
+            <div class="feature-card card">
+                <h3>{{ homepage.card2_title }}</h3>
+                <p>{{ homepage.card2_description }}</p>
+            </div>
+
+            <div class="feature-card card">
+                <h3>{{ homepage.card3_title }}</h3>
+                <p>{{ homepage.card3_description }}</p>
+            </div>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

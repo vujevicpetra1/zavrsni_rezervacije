@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+
+{% block title %}Sve rezervacije | Restoran Blue{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-section {
+        padding: 70px 0;
+    }
+
+    .page-title {
+        text-align: center;
+        margin-bottom: 35px;
+    }
+
+    .page-title h1 {
+        font-family: 'Playfair Display', serif;
+        color: #12355b;
+        font-size: 42px;
+        margin-bottom: 10px;
+    }
+
+    .page-title p {
+        color: #6b7280;
+        font-size: 16px;
+    }
+
+    .table-card {
+        padding: 30px;
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th {
+        text-align: left;
+        color: #12355b;
+        font-size: 14px;
+        padding: 14px;
+        border-bottom: 2px solid rgba(18, 53, 91, 0.12);
+    }
+
+    td {
+        padding: 14px;
+        border-bottom: 1px solid rgba(18, 53, 91, 0.08);
+        color: #31475e;
+        font-size: 15px;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        background: #eaf6fb;
+        color: #12355b;
+        white-space: nowrap;
+    }
+
+    .small-btn {
+        display: inline-block;
+        padding: 8px 12px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        margin-right: 6px;
+        margin-bottom: 6px;
+    }
+
+    .confirm-btn {
+        background: #e8f8ef;
+        color: #166534;
+        border: 1px solid #9ee6b8;
+    }
+
+    .reject-btn {
+        background: #ffecec;
+        color: #9b1c1c;
+        border: 1px solid #f3b3b3;
+    }
+
+    .cancel-btn {
+        background: #fff4e5;
+        color: #92400e;
+        border: 1px solid #f7c873;
+    }
+
+    .empty-text {
+        text-align: center;
+        color: #6b7280;
+        padding: 30px;
+    }
+    .filter-form {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto auto;
+        gap: 14px;
+        align-items: end;
+        margin: 0 auto 28px;
+        max-width: 900px;
+    }
+
+    .filter-form label {
+        display: block;
+        margin-bottom: 7px;
+        color: #12355b;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .filter-form select,
+    .filter-form input {
+        width: 100%;
+        padding: 13px 15px;
+        border-radius: 14px;
+        border: 1px solid rgba(18, 53, 91, 0.18);
+        font-size: 15px;
+        outline: none;
+        background: #ffffff;
+        font-family: 'Inter', sans-serif;
+    }
+
+    @media (max-width: 850px) {
+        .filter-form {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="admin-section">
+    <div class="container">
+
+        <div class="page-title">
+            <h1>Sve rezervacije</h1>
+            <p>Pregled svih korisničkih rezervacija i promjena njihovog statusa.</p>
+            <form method="GET" class="filter-form">
+                <div>
+                    <label>Status</label>
+                    <select name="status">
+                        <option value="">Svi statusi</option>
+                        {% for status in statuses %}
+                            <option value="{{ status.id }}" {% if selected_status == status.id|stringformat:"s" %}selected{% endif %}>
+                                {{ status.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label>Datum</label>
+                    <input type="date" name="date" value="{{ selected_date }}">
+                </div>
+
+                <button type="submit" class="btn btn-primary">Filtriraj</button>
+                <a href="{% url 'admin_reservations' %}" class="btn btn-outline">Resetiraj</a>
+            </form>
+        </div>
+
+
+        <div class="table-card card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Korisnik</th>
+                        <th>Email</th>
+                        <th>Datum</th>
+                        <th>Vrijeme</th>
+                        <th>Broj osoba</th>
+                        <th>Dio restorana</th>
+                        <th>Status</th>
+                        <th>Napomena</th>
+                        <th>Stolovi</th>
+                        <th>Upravljanje</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for reservation in reservations %}
+                        <tr>
+                            <td>{{ reservation.user.first_name }} {{ reservation.user.last_name }}</td>
+                            <td>{{ reservation.user.email }}</td>
+                            <td>{{ reservation.date|date:"d.m.Y." }}</td>
+                            <td>{{ reservation.time|time:"H:i" }}</td>
+                            <td>{{ reservation.number_of_people }}</td>
+                            <td>{{ reservation.section.name }}</td>
+                            <td><span class="status">{{ reservation.status.name }}</span></td>
+                            <td>
+                                {% if reservation.note %}
+                                    {{ reservation.note }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% for reservation_table in reservation.reservationtable_set.all %}
+                                    Stol {{ reservation_table.table.table_number }}{% if not forloop.last %}, {% endif %}
+                                {% empty %}
+                                    -
+                                {% endfor %}
+                            </td>
+
+                            <td>
+                                {% if reservation.status.name != "Otkazano" and reservation.status.name != "Odbijeno" %}
+                                    <a href="{% url 'assign_tables' reservation.id %}" class="small-btn edit-btn">
+                                        Dodijeli stolove
+                                    </a>
+                                {% endif %}
+
+                                {% if reservation.status.name == "Na čekanju" %}
+                                    <a href="{% url 'change_reservation_status' reservation.id 'Potvrđeno' %}" class="small-btn confirm-btn">
+                                        Potvrdi
+                                    </a>
+
+                                    <a href="{% url 'change_reservation_status' reservation.id 'Odbijeno' %}" class="small-btn reject-btn">
+                                        Odbij
+                                    </a>
+
+                                {% elif reservation.status.name == "Potvrđeno" %}
+                                    <a href="{% url 'change_reservation_status' reservation.id 'Otkazano' %}" class="small-btn cancel-btn">
+                                        Otkaži
+                                    </a>
+
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                         
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="10" class="empty-text">Trenutno nema rezervacija.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

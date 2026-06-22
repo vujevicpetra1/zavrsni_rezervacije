@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block title %}Admin dashboard | Restoran Blue{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-section {
+        padding: 70px 0;
+    }
+
+    .page-title {
+        text-align: center;
+        margin-bottom: 35px;
+    }
+
+    .page-title h1 {
+        font-family: 'Playfair Display', serif;
+        color: #12355b;
+        font-size: 42px;
+        margin-bottom: 10px;
+    }
+
+    .page-title p {
+        color: #6b7280;
+        font-size: 16px;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+        margin-bottom: 30px;
+    }
+
+    .stat-card {
+        padding: 24px;
+        text-align: center;
+    }
+
+    .stat-card h2 {
+        color: #12355b;
+        font-size: 34px;
+        margin-bottom: 6px;
+    }
+
+    .stat-card p {
+        color: #6b7280;
+        font-weight: 600;
+    }
+
+    .admin-links {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+        margin-bottom: 30px;
+    }
+
+    .admin-link-card {
+        padding: 25px;
+        text-decoration: none;
+        color: #12355b;
+        transition: 0.2s ease;
+    }
+
+    .admin-link-card:hover {
+        transform: translateY(-2px);
+        background: #f7fbff;
+    }
+
+    .admin-link-card h3 {
+        margin-bottom: 8px;
+        font-size: 20px;
+    }
+
+    .admin-link-card p {
+        color: #6b7280;
+        line-height: 1.6;
+    }
+
+    .table-card {
+        padding: 30px;
+        overflow-x: auto;
+    }
+
+    .table-card h2 {
+        font-family: 'Playfair Display', serif;
+        color: #12355b;
+        margin-bottom: 18px;
+        font-size: 30px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th {
+        text-align: left;
+        color: #12355b;
+        font-size: 14px;
+        padding: 14px;
+        border-bottom: 2px solid rgba(18, 53, 91, 0.12);
+    }
+
+    td {
+        padding: 14px;
+        border-bottom: 1px solid rgba(18, 53, 91, 0.08);
+        color: #31475e;
+        font-size: 15px;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        background: #eaf6fb;
+        color: #12355b;
+    }
+
+    @media (max-width: 900px) {
+        .stats-grid,
+        .admin-links {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="admin-section">
+    <div class="container">
+
+        <div class="page-title">
+            <h1>Administratorski pregled</h1>
+            <p>Pregled rezervacija, statusa i osnovnih podataka restorana.</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card card">
+                <h2>{{ reservations_count }}</h2>
+                <p>Ukupno rezervacija</p>
+            </div>
+
+            <div class="stat-card card">
+                <h2>{{ pending_count }}</h2>
+                <p>Na čekanju</p>
+            </div>
+
+            <div class="stat-card card">
+                <h2>{{ confirmed_count }}</h2>
+                <p>Potvrđeno</p>
+            </div>
+
+            <div class="stat-card card">
+                <h2>{{ canceled_count }}</h2>
+                <p>Otkazano</p>
+            </div>
+        </div>
+
+        <div class="admin-links">
+            <a href="{% url 'admin_reservations' %}" class="admin-link-card card">
+                <h3>Sve rezervacije</h3>
+                <p>Pregled i filtriranje svih rezervacija restorana.</p>
+            </a>
+
+            <a href="{% url 'admin_tables' %}" class="admin-link-card card">
+                <h3>Stolovi i kapacitet</h3>
+                <p>Upravljanje stolovima, dijelovima restorana i kapacitetom.</p>
+            </a>
+
+            <a href="{% url 'admin_sections' %}" class="admin-link-card card">
+                <h3>Dijelovi restorana</h3>
+                <p>Dodavanje i uređivanje dijelova restorana poput terase, unutarnjeg dijela ili posebnih sala.</p>
+            </a>
+
+            <a href="{% url 'edit_homepage_content' %}" class="admin-link-card card">
+                <h3>Podaci restorana</h3>
+                <p>Uređivanje naziva, opisa, kontakta i sadržaja početne stranice.</p>
+            </a>
+        </div>
+
+        <div class="table-card card">
+            <h2>Najnovije rezervacije</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Korisnik</th>
+                        <th>Datum</th>
+                        <th>Vrijeme</th>
+                        <th>Broj osoba</th>
+                        <th>Dio restorana</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for reservation in recent_reservations %}
+                        <tr>
+                            <td>{{ reservation.user.first_name }} {{ reservation.user.last_name }}</td>
+                            <td>{{ reservation.date|date:"d.m.Y." }}</td>
+                            <td>{{ reservation.time|time:"H:i" }}</td>
+                            <td>{{ reservation.number_of_people }}</td>
+                            <td>{{ reservation.section.name }}</td>
+                            <td><span class="status">{{ reservation.status.name }}</span></td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6">Trenutno nema rezervacija.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

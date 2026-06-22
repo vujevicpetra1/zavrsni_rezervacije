@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Uredi početnu stranicu | Restoran Blue{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 70px 0;">
+    <div class="card" style="padding: 35px;">
+        <h1>Uredi početnu stranicu</h1>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <p>
+                <label>Naziv restorana</label><br>
+                <input type="text" name="restaurant_name" value="{{ homepage.restaurant_name }}" required>
+            </p>
+
+            <p>
+                <label>Naslov početne stranice</label><br>
+                <input type="text" name="hero_title" value="{{ homepage.hero_title }}" required>
+            </p>
+
+            <p>
+                <label>Opis početne stranice</label><br>
+                <textarea name="hero_description" required>{{ homepage.hero_description }}</textarea>
+            </p>
+
+            <p>
+                <label>Naslov desne kartice</label><br>
+                <input type="text" name="preview_title" value="{{ homepage.preview_title }}" required>
+            </p>
+
+            <p>
+                <label>Tekst - broj osoba</label><br>
+                <input type="text" name="preview_people_text" value="{{ homepage.preview_people_text }}" required>
+            </p>
+
+            <p>
+                <label>Tekst - datum i vrijeme</label><br>
+                <input type="text" name="preview_datetime_text" value="{{ homepage.preview_datetime_text }}" required>
+            </p>
+
+            <p>
+                <label>Tekst - dio restorana</label><br>
+                <input type="text" name="preview_section_text" value="{{ homepage.preview_section_text }}" required>
+            </p>
+
+            <p>
+                <label>Tekst - rezervacija</label><br>
+                <input type="text" name="preview_reservation_text" value="{{ homepage.preview_reservation_text }}" required>
+            </p>
+
+            <hr>
+
+            <p>
+                <label>Kartica 1 naslov</label><br>
+                <input type="text" name="card1_title" value="{{ homepage.card1_title }}" required>
+            </p>
+
+            <p>
+                <label>Kartica 1 opis</label><br>
+                <textarea name="card1_description" required>{{ homepage.card1_description }}</textarea>
+            </p>
+
+            <p>
+                <label>Kartica 2 naslov</label><br>
+                <input type="text" name="card2_title" value="{{ homepage.card2_title }}" required>
+            </p>
+
+            <p>
+                <label>Kartica 2 opis</label><br>
+                <textarea name="card2_description" required>{{ homepage.card2_description }}</textarea>
+            </p>
+
+            <p>
+                <label>Kartica 3 naslov</label><br>
+                <input type="text" name="card3_title" value="{{ homepage.card3_title }}" required>
+            </p>
+
+            <p>
+                <label>Kartica 3 opis</label><br>
+                <textarea name="card3_description" required>{{ homepage.card3_description }}</textarea>
+            </p>
+
+            <button type="submit" class="btn btn-primary">Spremi promjene</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

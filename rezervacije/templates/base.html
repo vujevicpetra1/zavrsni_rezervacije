@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Restoran rezervacije{% endblock %}</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap');
+
+        :root {
+            --blue-dark: #12355b;
+            --blue-main: #2f6f9f;
+            --blue-light: #d9edf7;
+            --cream: #fbf8f1;
+            --white: #ffffff;
+            --text: #1f2933;
+            --muted: #6b7280;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f7fbff 0%, #eef7fb 45%, #fbf8f1 100%);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            width: 100%;
+            padding: 22px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(47, 111, 159, 0.12);
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--blue-dark);
+            letter-spacing: 0.5px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--blue-dark);
+            margin-left: 18px;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .nav-links a:hover {
+            color: var(--blue-main);
+        }
+
+        .container {
+            width: 84%;
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 13px 24px;
+            border-radius: 999px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.2s ease;
+        }
+
+        .btn-primary {
+            background: var(--blue-main);
+            color: white;
+            box-shadow: 0 10px 22px rgba(47, 111, 159, 0.25);
+        }
+
+        .btn-primary:hover {
+            background: var(--blue-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            border: 1px solid var(--blue-main);
+            color: var(--blue-main);
+            background: white;
+        }
+
+        .btn-outline:hover {
+            background: var(--blue-light);
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.82);
+            border: 1px solid rgba(47, 111, 159, 0.12);
+            border-radius: 28px;
+            box-shadow: 0 18px 45px rgba(18, 53, 91, 0.08);
+        }
+
+        footer {
+            text-align: center;
+            padding: 28px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .global-messages {
+            width: 84%;
+            max-width: 1180px;
+            margin: 22px auto 0;
+        }
+
+        .global-message {
+            padding: 13px 16px;
+            border-radius: 14px;
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        .global-message.success {
+            background: #e8f8ef;
+            color: #166534;
+            border: 1px solid #9ee6b8;
+        }
+
+        .global-message.error {
+            background: #ffecec;
+            color: #9b1c1c;
+            border: 1px solid #f3b3b3;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+        }
+
+        .user-pill {
+            background: #eaf6fb;
+            color: #12355b;
+            padding: 9px 15px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 600;
+            border: 1px solid rgba(47, 111, 159, 0.18);
+            white-space: nowrap;
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">
+            {% if homepage %}
+                {{ homepage.restaurant_name }}
+            {% else %}
+                Restoran Blue
+            {% endif %}
+        </div>
+
+        <div class="nav-right">
+            {% if user.is_authenticated %}
+                <div class="user-pill">
+                    👤 {{ user.first_name }} {{ user.last_name }}
+                </div>
+            {% endif %}
+
+            <div class="nav-links">
+                <a href="{% url 'home' %}">Početna</a>
+
+                {% if user.is_authenticated %}
+                    {% if user.is_staff %}
+                        <a href="{% url 'admin_dashboard' %}">Admin</a>
+                    {% endif %}
+                    <a href="{% url 'create_reservation' %}">Nova rezervacija</a>
+                    <a href="{% url 'my_reservations' %}">Moje rezervacije</a>
+                    <a href="{% url 'logout' %}">Odjava</a>
+                {% else %}
+                    <a href="{% url 'login' %}">Prijava</a>
+                    <a href="{% url 'register' %}">Registracija</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+    {% if messages %}
+        <div class="global-messages">
+            {% for message in messages %}
+                <div class="global-message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% block content %}
+    {% endblock %}
+
+    <footer>
+        © 2026 Restoran Blue · Sustav za online rezervacije
+    </footer>
+
+</body>
+</html>

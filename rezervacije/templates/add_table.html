@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Dodaj stol | Restoran Blue{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-section {
+        padding: 70px 0;
+    }
+
+    .form-wrapper {
+        max-width: 620px;
+        margin: 0 auto;
+    }
+
+    .form-card {
+        padding: 38px;
+    }
+
+    .form-card h1 {
+        font-family: 'Playfair Display', serif;
+        color: #12355b;
+        font-size: 38px;
+        margin-bottom: 12px;
+        text-align: center;
+    }
+
+    .form-card p {
+        text-align: center;
+        color: #6b7280;
+        margin-bottom: 28px;
+        line-height: 1.6;
+    }
+
+    .form-group {
+        margin-bottom: 18px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 7px;
+        color: #12355b;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        padding: 14px 16px;
+        border-radius: 14px;
+        border: 1px solid rgba(18, 53, 91, 0.18);
+        font-size: 15px;
+        outline: none;
+        background: #ffffff;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .checkbox-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 18px 0;
+        color: #12355b;
+        font-weight: 600;
+    }
+
+    .checkbox-group input {
+        width: auto;
+    }
+
+    .form-card button {
+        width: 100%;
+        border: none;
+        cursor: pointer;
+        margin-top: 8px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="form-section">
+    <div class="container">
+        <div class="form-wrapper">
+            <div class="form-card card">
+
+                <h1>Dodaj novi stol</h1>
+                <p>Unesite broj stola, kapacitet i dio restorana kojem stol pripada.</p>
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="form-group">
+                        <label>Broj stola</label>
+                        <input type="number" name="table_number" min="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Kapacitet</label>
+                        <input type="number" name="capacity" min="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Dio restorana</label>
+                        <select name="section" required>
+                            <option value="">Odaberite dio restorana</option>
+                            {% for section in sections %}
+                                <option value="{{ section.id }}">{{ section.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <label class="checkbox-group">
+                        <input type="checkbox" name="is_active" checked>
+                        Stol je aktivan
+                    </label>
+
+                    <button type="submit" class="btn btn-primary">Spremi stol</button>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

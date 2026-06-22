@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Promijeni rezervaciju | Restoran Blue{% endblock %}
+
+{% block extra_css %}
+<style>
+    .reservation-section {
+        padding: 70px 0;
+    }
+
+    .reservation-wrapper {
+        max-width: 620px;
+        margin: 0 auto;
+    }
+
+    .reservation-card {
+        padding: 38px;
+    }
+
+    .reservation-card h1 {
+        font-family: 'Playfair Display', serif;
+        color: #12355b;
+        font-size: 38px;
+        margin-bottom: 12px;
+        text-align: center;
+    }
+
+    .reservation-card p {
+        text-align: center;
+        color: #6b7280;
+        margin-bottom: 28px;
+        line-height: 1.6;
+    }
+
+    .form-group {
+        margin-bottom: 18px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 7px;
+        color: #12355b;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 14px 16px;
+        border-radius: 14px;
+        border: 1px solid rgba(18, 53, 91, 0.18);
+        font-size: 15px;
+        outline: none;
+        background: #ffffff;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .form-group textarea {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        border-color: #2f6f9f;
+        box-shadow: 0 0 0 4px rgba(47, 111, 159, 0.12);
+    }
+
+    .reservation-card button {
+        width: 100%;
+        border: none;
+        cursor: pointer;
+        margin-top: 8px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="reservation-section">
+    <div class="container">
+        <div class="reservation-wrapper">
+            <div class="reservation-card card">
+
+                <h1>Promijeni rezervaciju</h1>
+                <p>Promijenite podatke svoje rezervacije.</p>
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="form-group">
+                        <label>Datum rezervacije</label>
+                        <input type="date" name="date" value="{{ reservation.date|date:'Y-m-d' }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Vrijeme rezervacije</label>
+                        <input type="time" name="time" value="{{ reservation.time|time:'H:i' }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Broj osoba</label>
+                        <input type="number" name="number_of_people" min="2" max="10" value="{{ reservation.number_of_people }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Dio restorana</label>
+                        <select name="section" required>
+                            {% for section in sections %}
+                                <option value="{{ section.id }}" {% if section.id == reservation.section.id %}selected{% endif %}>
+                                    {{ section.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Napomena</label>
+                        <textarea name="note">{{ reservation.note }}</textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Spremi promjene</button>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
